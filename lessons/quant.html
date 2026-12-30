@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>量化与 ReLU · ChipDesk</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f8fc;--paper:#fff;--text:#11233d;--muted:#52647c;--rule:#dbe4ef;--blue:#245ae0;--highlight:#e5efff;--green:#087666}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1322;--paper:#152238;--text:#f3f7ff;--muted:#bccbe0;--rule:#334462;--blue:#9cc1ff;--highlight:#233e68;--green:#67e0bf}}
+*{box-sizing:border-box}
+body{font:16px/1.75 Arial,"Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);margin:0}
+header,main{width:min(1080px,92%);margin:auto}
+header,.controls,.numbers{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--rule);padding:18px 0}
+a{color:var(--blue);font-weight:700;text-decoration:none}
+main{padding:28px 0 50px}
+h1,h2,p{margin:0}
+h1{line-height:1.3;font-size:clamp(25px,4vw,36px)}
+h2{font-size:20px;margin-bottom:8px}
+p,header,small{color:var(--muted)}
+p{margin-top:8px}
+section,details{border:1px solid var(--rule);background:var(--paper);border-radius:15px;padding:clamp(14px,3vw,28px);margin-top:20px}
+details summary{cursor:pointer;font-weight:bold}
+button,input,select{font:inherit;color:inherit;accent-color:var(--blue)}
+button,select,input[type=number]{padding:6px 12px;border-radius:8px;border:1px solid var(--rule);background:var(--paper)}
+button{cursor:pointer}
+button:hover,button[aria-pressed=true]{color:var(--blue);background:var(--highlight);border-color:var(--blue)}
+button:disabled{opacity:.5;cursor:default}
+label{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+input[type=range]{width:min(245px,58vw)}
+[hidden]{display:none!important}.numbers{justify-content:flex-start;margin-top:18px;gap:14px 36px}
+.numbers b{display:block;font:600 22px/1.6 Consolas,monospace;color:var(--green)}
+code{font-family:Consolas,monospace;overflow-wrap:anywhere;color:var(--blue)}
+#plot{margin:18px 0 4px;overflow:auto}
+svg{display:block;width:100%;height:auto;font:15px Consolas,monospace}
+svg text{fill:var(--text)}
+#steps{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:18px 0}
+#steps button{padding:8px 0}
+table{border-collapse:collapse;width:100%;text-align:left;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--rule);padding:8px}
+tr.active{background:var(--highlight);font-weight:bold}
+@media(max-width:580px){body{font-size:14px}#steps{grid-template-columns:repeat(4,1fr)}th,td{padding:7px 4px}.controls{gap:10px}.numbers b{font-size:18px}}
+</style></head>
+<body><header><a href="../index.html">← ChipDesk</a><span>交互实验 · 教学模型</span></header>
+<main><h1>量化与 ReLU</h1><p>把十位有符号数算术右移，取低四位，再决定是否把负数清零。</p><section><div class="controls"><label>输入<input id="x" type="number" min="-512" max="511" value="24" step="1"></label>
+<label>右移量<select id="shift"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label>
+<label><input type="checkbox" id="relu" checked>启用 ReLU</label></div>
+<p id="message" role="status"></p>
+<div id="plot"></div><div id="numbers" class="numbers" aria-live="polite"></div><p id="explain"></p></section>
+<section><div class="controls"><h2>对照八种移位量</h2><button id="example">试试 +8 截断</button></div><table><thead><tr><th>右移</th><th>移位结果</th><th>低四位</th><th>补码值</th><th>输出</th></tr></thead><tbody id="rows"></tbody></table></section>
+<details><summary>自测 · 为什么 +8 会输出 0？</summary><p>右移量为零时，+8 的低四位为 1000，按四位补码解释为 −8。随后执行 ReLU，输出变成 0。关闭 ReLU 或把右移量调到 1 再检查一遍。</p></details></main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const times=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+const bits=(v,n)=>(v & ((1<<n)-1)).toString(2).padStart(n,'0');
+const stats=arr=>el('numbers').innerHTML=arr.map(([k,v])=>'<span>'+k+'<b>'+v+'</b></span>').join('');
+const stateKey='chipdesk-lab-quant-1';
+function read(){try{return JSON.parse(localStorage.getItem(stateKey))||{}}catch{return {}}}
+function remember(values){try{localStorage.setItem(stateKey,JSON.stringify(values))}catch{}}
+(function quant(){
+ const s=read(),x=el('x'),sh=el('shift'),relu=el('relu')
+ x.value=Number.isInteger(s.x)&&s.x>=-512&&s.x<512?s.x:24;sh.value=Number.isInteger(s.sh)&&s.sh>=0&&s.sh<8?s.sh:1;relu.checked=s.relu!==false;
+ function draw(){
+   const invalid=!x.value||!x.validity.valid
+   el('message').textContent=invalid?'请输入 −512 到 511 之间的整数。':'绿色标记移位后保留的四位。';
+   for(const k of ['plot','numbers','explain','rows'])el(k).hidden=invalid
+   if(invalid){el('numbers').innerHTML='';return}
+   const v=+x.value,k=+sh.value,q=i=>((((v>>i)+8)&15)-8),out=i=>relu.checked?Math.max(0,q(i)):q(i);
+   el('plot').innerHTML='<svg viewBox="0 0 660 150" style="font-size:23px" role="img" aria-label="十位输入与移位后保留的四位">'+[v,v>>k].map((num,j)=>'<text x="8" y="'+(46+70*j)+'">'+(j?'移位后':'输入')+'</text>'+times(10,i=>`<rect x="${85+56*i}" y="${12+70*j}" width="49" height="52" rx="6" fill="${j&&i>=6?'#0a7c68':'#254eae'}"/><text x="${110+56*i}" y="${47+70*j}" style="fill:white;font-size:30px" text-anchor="middle">${bits(num,10)[i]}</text>`)).join('')+'</svg>'
+   stats([['算术右移',v>>k],['低四位',bits(q(k),4)],['补码值',q(k)],['最终输出',out(k)]])
+   el('explain').textContent=((v>>k)!==q(k)?'移位后的值超出四位补码范围，截断后发生回绕。':'移位后的值能用四位补码表示。')+(relu.checked?(q(k)<0?'ReLU 把负值清零。':'非负数通过 ReLU。'):'已关闭 ReLU。');
+   el('rows').innerHTML=times(8,i=>'<tr class="'+(i===k?'active':'')+'">'+[i,v>>i,bits(q(i),4),q(i),out(i)].map(n=>'<td>'+n+'</td>').join('')+'</tr>');
+   remember({x:v,sh:k,relu:relu.checked})
+ }
+ x.oninput=sh.onchange=relu.onchange=draw
+ el('example').onclick=()=>{x.value=8;sh.value=0;relu.checked=true;draw()}
+ draw()
+})();
+</script></body></html>

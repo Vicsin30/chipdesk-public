@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>ChipDesk · 芯片学习工作台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%232c60ee' rx='8'/%3E%3Cpath d='M8 8h16v16H8z' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script defer src="catalog.js"></script>
+<script defer src="art.js"></script>
+<script defer src="desk.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a href="./index.html" class="logo"><i data-icon="chip"></i>ChipDesk</a>
+    <nav aria-label="个人工作台">
+      <button data-tab="all" aria-current="page"><i data-icon="home"></i>工作台</button>
+      <button data-tab="saved"><i data-icon="bookmark"></i>我的收藏</button>
+      <button data-tab="recent"><i data-icon="history"></i>最近访问</button>
+    </nav>
+    <div class="actions">
+      <button id="edit" class="tool" aria-label="管理资源" title="管理资源"><i data-icon="manage"></i><span>管理资源</span></button>
+      <button id="theme" class="square" aria-label="切换主题"></button>
+      <button id="profile" aria-label="个人设置与备份" title="个人设置与备份"><i data-icon="manage"></i></button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div id="alert" role="alert" hidden></div>
+  <section id="focus" aria-label="精选课程" aria-roledescription="轮播">
+    <div id="art"></div>
+    <div class="intro">
+      <div class="introline"><i data-icon="layers"></i>精选课程 <b></b><span id="subject"></span></div>
+      <div aria-live="polite"><h1 id="headline"></h1><p id="sub"></p></div>
+      <a id="start" class="primary" target="_blank" rel="noopener">开始学习<i data-icon="arrow"></i></a>
+    </div>
+    <div id="slides">
+      <div id="dots"></div>
+      <button id="prev" aria-label="上一门精选课程"><i data-icon="left"></i></button>
+      <button id="next" aria-label="下一门精选课程"><i data-icon="right"></i></button>
+    </div>
+  </section>
+  <div class="row heading">
+    <h2><span id="tabTitle">学习资源</span><small id="count" aria-live="polite"></small></h2>
+    <div class="tools">
+      <label class="search"><i data-icon="search"></i><input type="search" autocomplete="off" id="q" placeholder="搜索课程、知识点…" aria-label="搜索课程和知识点"><kbd>/</kbd></label>
+      <div class="toggle"><button class="square" data-mode="grid" aria-label="网格视图" title="网格视图"><i data-icon="grid"></i></button><button class="square" data-mode="list" aria-label="列表视图" title="列表视图"><i data-icon="list"></i></button></div>
+    </div>
+  </div>
+  <div class="row categories" id="groups" role="group" aria-label="资源分类"></div>
+  <section id="results" aria-label="资源列表"></section>
+  <noscript>请启用 JavaScript，或直接打开 lessons 文件夹中的课程。</noscript>
+</main>
+<footer class="wrap">ChipDesk <span>·</span> 开源芯片学习工作台<button id="settings">数据与备份</button></footer>
+
+<dialog id="backup" aria-labelledby="backupTitle">
+  <div class="row"><h2 id="backupTitle">个人设置与备份</h2><button class="square" data-close aria-label="关闭"><i data-icon="close"></i></button></div>
+  <p id="stats"></p>
+  <p>收藏、访问记录和显示偏好保存在当前浏览器中。换设备或更换网址前，请导出备份。课程内的答题进度由各课程单独保存。</p>
+  <div class="options"><button id="export" class="primary">导出记录</button><button id="restore" class="tool">导入记录</button><input type="file" id="upload" accept=".json" hidden></div>
+  <div class="options"><button id="clear" class="tool">清空最近访问</button><button id="reset" class="tool danger">重置工作台</button></div>
+  <p id="feedback" role="status"></p>
+</dialog>
+
+<dialog id="manager" aria-labelledby="manageTitle">
+  <div class="row"><h2 id="manageTitle">管理资源</h2><button class="square" data-close aria-label="关闭"><i data-icon="close"></i></button></div>
+  <p>可在这里修改目录。新增网页时，把对应的 HTML 放进 <code>lessons</code> 文件夹。下载清单后，用它替换站点里的 <code>catalog.js</code> 并刷新，修改才会永久生效。</p>
+  <form id="editor">
+    <div class="row"><select aria-label="选择资源" id="choose"></select><button class="tool" type="button" id="add">＋ 新增</button></div>
+    <div class="fields">
+      <label>标题<input name="title" required maxlength="60"></label>
+      <label>文件名（不含 .html）<input name="id" required pattern="[a-z0-9][a-z0-9_\-]{0,59}" title="以小写字母或数字开头，可含下划线、短横线"></label>
+      <label>分类<input name="group" list="suggestions" required maxlength="16"><datalist id="suggestions"></datalist></label>
+      <label>课程或工具<input name="course" required maxlength="20"></label>
+      <label class="full">简介<input name="desc" required maxlength="120"></label>
+      <label class="full">搜索关键词<input name="tags" maxlength="200"></label>
+      <label>封面插图<select name="cover"></select></label>
+      <label class="inline"><input type="checkbox" name="pick">放入精选轮播</label>
+    </div>
+    <div class="options"><button id="up" type="button" class="tool">上移</button><button id="down" type="button" class="tool">下移</button><button type="button" class="tool danger" id="remove">移出目录</button><button class="primary">应用修改</button></div>
+    <div class="options bottom"><span role="status" id="report"></span><button id="publish" type="button" class="tool"><i data-icon="save"></i>下载清单</button></div>
+  </form>
+</dialog>
+</body>
+</html>

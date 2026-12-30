@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="UTF-8" />
+  <title>SRAM Step 2 · 列模块状态交互原理图</title>
+  <style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.m-0{margin:0px}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mt-1{margin-top:0.25rem}.block{display:block}.flex{display:flex}.table{display:table}.grid{display:grid}.h-auto{height:auto}.w-full{width:100%}.max-w-6xl{max-width:72rem}.border-collapse{border-collapse:collapse}.select-none{-webkit-user-select:none;user-select:none}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.rounded{border-radius:0.25rem}.rounded-lg{border-radius:0.5rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-\[var\(--border\)\]{border-color:var(--border)}.border-\[var\(--card-border\)\]{border-color:var(--card-border)}.border-\[var\(--primary\)\]{border-color:var(--primary)}.border-\[var\(--success\)\]{border-color:var(--success)}.border-\[var\(--warning\)\]{border-color:var(--warning)}.bg-\[var\(--background\)\]{background-color:var(--background)}.bg-\[var\(--card\)\]{background-color:var(--card)}.bg-\[var\(--primary\)\]{background-color:var(--primary)}.p-2{padding:0.5rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.pb-2{padding-bottom:0.5rem}.pr-1{padding-right:0.25rem}.pt-2{padding-top:0.5rem}.text-left{text-align:left}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.leading-snug{line-height:1.375}.text-\[var\(--foreground\)\]{color:var(--foreground)}.text-\[var\(--muted-foreground\)\]{color:var(--muted-foreground)}.text-\[var\(--primary\)\]{color:var(--primary)}.text-\[var\(--primary-foreground\)\]{color:var(--primary-foreground)}.text-\[var\(--success\)\]{color:var(--success)}.text-\[var\(--warning\)\]{color:var(--warning)}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.last\:border-b-0:last-child{border-bottom-width:0px}.hover\:border-\[var\(--primary\)\]:hover{border-color:var(--primary)}@media (min-width: 768px){.md\:col-span-5{grid-column:span 5 / span 5}.md\:col-span-7{grid-column:span 7 / span 7}.md\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.md\:p-6{padding:1.5rem}}</style>
+  <style id="standalone-theme-shim">
+    :root {
+      --background: #f8fafc;
+      --content: #f1f5f9;
+      --card: #ffffff;
+      --sidebar: #f1f5f9;
+      --card-border: #e2e8f0;
+      --border: #cbd5e1;
+      --foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --placeholder: #94a3b8;
+      --code-foreground: #0284c7;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #0f172a;
+      --accent: #eff6ff;
+      --link: #2563eb;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #2563eb;
+      --chart-2: #16a34a;
+      --chart-3: #d97706;
+      --chart-4: #7c3aed;
+      --chart-5: #db2777;
+      --chart-6: #0891b2;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0b1120;
+        --content: #0f172a;
+        --card: #111827;
+        --sidebar: #1e293b;
+        --card-border: #1f2937;
+        --border: #334155;
+        --foreground: #f1f5f9;
+        --muted-foreground: #94a3b8;
+        --placeholder: #64748b;
+        --code-foreground: #38bdf8;
+        --primary: #3b82f6;
+        --primary-foreground: #ffffff;
+        --secondary: #1e293b;
+        --secondary-foreground: #f1f5f9;
+        --accent: #1e3a8a;
+        --link: #60a5fa;
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --error: #ef4444;
+      }
+    }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      background-color: var(--background);
+      color: var(--foreground);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 md:p-6 m-0 max-w-6xl mx-auto"><a href="../index.html" style="display:inline-block;font:600 14px/2 Arial,sans-serif;color:#2056b3;background:#ebf2ff;padding:2px 14px;border-radius:9px;margin:8px 12px;text-decoration:none">← ChipDesk</a>
+  <div class="py-1 space-y-2.5">
+    
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+      <div class="flex flex-wrap items-center gap-1.5" id="tabBar">
+        <button data-cell="cell6t" type="button" class="tab-btn px-2.5 py-1 rounded text-xs font-medium border transition-colors">1. sram_6t_cell</button>
+        <button data-cell="precharge" type="button" class="tab-btn px-2.5 py-1 rounded text-xs font-medium border transition-colors">2. sram_precharge</button>
+        <button data-cell="write_driver" type="button" class="tab-btn px-2.5 py-1 rounded text-xs font-medium border transition-colors">3. sram_write_driver</button>
+        <button data-cell="sense_amp" type="button" class="tab-btn px-2.5 py-1 rounded text-xs font-medium border transition-colors">4. sram_sense_amp</button>
+      </div>
+
+      <div class="flex items-center gap-1.5 text-xs" id="stateControls"></div>
+    </div>
+
+    
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
+      
+      <div class="md:col-span-7 bg-[var(--card)] border border-[var(--card-border)] rounded-lg p-2">
+        <svg id="schematicSvg" viewBox="0 0 460 330" class="w-full h-auto block select-none"></svg>
+      </div>
+
+      
+      <div class="md:col-span-5 bg-[var(--card)] border border-[var(--card-border)] rounded-lg p-3 text-xs space-y-2">
+        <div>
+          <div class="flex items-center justify-between gap-2">
+            <span id="cellTitle" class="text-sm font-bold text-[var(--foreground)]"></span>
+            <span id="cellBadge" class="font-mono text-xs px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--primary)]"></span>
+          </div>
+          <p id="cellRole" class="text-xs text-[var(--muted-foreground)] mt-1 leading-snug"></p>
+        </div>
+
+        <div class="border-t border-[var(--card-border)] pt-2">
+          <div class="font-semibold text-[var(--foreground)] mb-1">Virtuoso 引脚与电源</div>
+          <div id="pinList" class="flex flex-wrap gap-1"></div>
+        </div>
+
+        <div class="border-t border-[var(--card-border)] pt-2">
+          <div class="font-semibold text-[var(--foreground)] mb-1">器件清单（教学示意）</div>
+          <table class="w-full text-xs border-collapse">
+            <thead>
+              <tr class="text-left text-[var(--muted-foreground)] border-b border-[var(--border)]">
+                <th class="py-1 font-medium">实例</th>
+                <th class="py-1 font-medium">调用 Cell</th>
+                <th class="py-1 font-medium">接法 / 说明</th>
+              </tr>
+            </thead>
+            <tbody id="bomBody"></tbody>
+          </table>
+        </div>
+
+        <div id="cellTip" class="border-t border-[var(--card-border)] pt-2 text-xs text-[var(--warning)] leading-snug"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      cell: 'cell6t',
+      q: 1,
+      wl: 1,
+      prc: 0,
+      wdMode: 'write1', // 'off' | 'write1' | 'write0'
+      saMode: 'read1'   // 'standby' | 'read1' | 'read0'
+    };
+
+    const CELLS = {
+      cell6t: {
+        title: 'sram_6t_cell',
+        badge: 'CR=2.0 · PR=1.0',
+        role: '单比特存储核心：交叉耦合反相器锁存 Q/QB，两颗访问管由 WL 控制接至 BL/BLB。',
+        pins: [
+          { name: 'WL', dir: 'Input' },
+          { name: 'BL', dir: 'InputOutput' },
+          { name: 'BLB', dir: 'InputOutput' },
+          { name: 'vdd! / gnd!', dir: 'Global' }
+        ],
+        bom: [
+          { inst: 'PU1, PU2', cell: 'PMOS', topo: '上拉管' },
+          { inst: 'PG1, PG2', cell: 'NMOS', topo: '访问管 (G→WL)' },
+          { inst: 'PD1, PD2', cell: '2×NMOS', topo: '并联下拉' }
+        ],
+        tip: '关键核对：Q 经 PG1 连 BL，QB 经 PG2 连 BLB（千万别左右接反）；所有 PMOS 体端接 vdd!，NMOS 体端接 gnd!。'
+      },
+      precharge: {
+        title: 'sram_precharge',
+        badge: 'PRC=0 有效',
+        role: '在 PRC=0 阶段把 BL 与 BLB 同时充到 VDD 并均衡短接，PRC=1 时彻底关断。',
+        pins: [
+          { name: 'PRC', dir: 'Input' },
+          { name: 'BL', dir: 'InputOutput' },
+          { name: 'BLB', dir: 'InputOutput' },
+          { name: 'vdd!', dir: 'Global' }
+        ],
+        bom: [
+          { inst: 'Mp1, Mp2', cell: 'PMOS', topo: 'S→vdd!, D→BL/BLB' },
+          { inst: 'Meq', cell: 'PMOS', topo: 'S/D 跨接 BL ↔ BLB' }
+        ],
+        tip: '本例使用 PMOS 将位线预充至电源电压；Meq 的 Bulk 同样接 vdd!。'
+      },
+      write_driver: {
+        title: 'sram_write_driver',
+        badge: '单管下拉',
+        role: '写使能有效时，由数据决定哪根位线被拉低。',
+        pins: [
+          { name: 'WEN', dir: 'Input' },
+          { name: 'PRC', dir: 'Input' },
+          { name: 'WRITE_DATA', dir: 'Input' },
+          { name: 'BL, BLB', dir: 'InputOutput' },
+          { name: 'vdd! / gnd!', dir: 'Global' }
+        ],
+        bom: [
+          { inst: 'U1, U2', cell: 'NAND2 / INV', topo: 'WR_EN_B = ~(WEN·PRC)' },
+          { inst: 'U3, U4', cell: '2×NOR2', topo: 'DRV_BL / DRV_BLB' },
+          { inst: 'M_bl, M_blb', cell: '3×NMOS', topo: '各 3 管并联' }
+        ],
+        tip: '选通时拉低一根位线，关闭时两侧均呈高阻。'
+      },
+      sense_amp: {
+        title: 'sram_sense_amp',
+        badge: '5T 差放 + 缓冲',
+        role: '在 REN=1 且 PRC=1 时放大 BL/BLB 微小压差，经两级反相器驱动 负载输出 READ_DATA。',
+        pins: [
+          { name: 'REN, PRC', dir: 'Input' },
+          { name: 'BL, BLB', dir: 'Input' },
+          { name: 'READ_DATA', dir: 'Output' },
+          { name: 'vdd! / gnd!', dir: 'Global' }
+        ],
+        bom: [
+          { inst: 'M1, M2', cell: '2×NMOS', topo: '差分输入 (G→BL / BLB)' },
+          { inst: 'M3, M4', cell: 'PMOS', topo: '电流镜负载 (M3 二极管接法)' },
+          { inst: 'M5 / M6', cell: '2×NMOS / PMOS', topo: '尾开关 / 防浮空复位' },
+          { inst: 'U_en / Buf', cell: 'NAND2+INV / INV_2x→3×INV_2x', topo: 'SA_EN 及 输出缓冲' }
+        ],
+        tip: '极性检查：M1 栅极接 BL、M2 栅极接 BLB；输出必须接偶数级反相器（1×INV_2x → 3×INV_2x 并联），否则存 1 读 0。'
+      }
+    };
+
+    function dot(x, y, color = 'var(--foreground)') {
+      return `<circle cx="${x}" cy="${y}" r="3" fill="${color}" />`;
+    }
+
+    // Vertical MOSFET: dir=1 gate on left, dir=-1 gate on right
+    function vMos(type, x, y, opts = {}) {
+      const isP = type === 'PMOS';
+      const dir = opts.dir ?? 1;
+      const on = !!opts.on;
+      const stroke = on ? 'var(--success)' : 'var(--muted-foreground)';
+      const sw = on ? 2.3 : 1.5;
+      const bg = 'var(--card)';
+      const chX = x - dir * 9;
+      const gX = x - dir * 14;
+      const bX = x - dir * 18;
+      const gEnd = x - dir * 28;
+
+      let s = '';
+      if (on) {
+        const rx = dir === 1 ? x - 22 : x - 12;
+        s += `<rect x="${rx}" y="${y - 20}" width="34" height="40" rx="4" fill="var(--success)" fill-opacity="0.1" />`;
+      }
+      s += `<line x1="${x}" y1="${y - 22}" x2="${x}" y2="${y - 10}" stroke="${stroke}" stroke-width="${sw}" />`;
+      s += `<line x1="${x}" y1="${y + 10}" x2="${x}" y2="${y + 22}" stroke="${stroke}" stroke-width="${sw}" />`;
+      s += `<polyline points="${x},${y - 10} ${chX},${y - 10} ${chX},${y + 10} ${x},${y + 10}" fill="none" stroke="${stroke}" stroke-width="${sw}" />`;
+      s += `<line x1="${gX}" y1="${y - 10}" x2="${gX}" y2="${y + 10}" stroke="${stroke}" stroke-width="${sw}" />`;
+      if (isP) {
+        s += `<circle cx="${bX}" cy="${y}" r="3" fill="${bg}" stroke="${stroke}" stroke-width="1.5" />`;
+        s += `<line x1="${bX - dir * 3}" y1="${y}" x2="${gEnd}" y2="${y}" stroke="${opts.gColor || stroke}" stroke-width="1.7" />`;
+      } else {
+        s += `<line x1="${gX}" y1="${y}" x2="${gEnd}" y2="${y}" stroke="${opts.gColor || stroke}" stroke-width="1.7" />`;
+      }
+      if (opts.inst) {
+        const lx = opts.lx ?? (x + dir * 6);
+        const anchor = opts.anchor ?? (dir === 1 ? 'start' : 'end');
+        s += `<text x="${lx}" y="${y - 2}" text-anchor="${anchor}" font-size="10.5" font-weight="bold" font-family="monospace" fill="var(--foreground)">${opts.inst}</text>`;
+        s += `<text x="${lx}" y="${y + 10}" text-anchor="${anchor}" font-size="9.5" font-family="monospace" fill="${on ? 'var(--success)' : 'var(--primary)'}">${opts.cell}</text>`;
+      }
+      return s;
+    }
+
+    // Horizontal MOSFET (gate on top or bottom: gDir=-1 top, gDir=1 bottom)
+    function hMos(type, x, y, opts = {}) {
+      const isP = type === 'PMOS';
+      const gDir = opts.gDir ?? -1;
+      const on = !!opts.on;
+      const stroke = on ? 'var(--success)' : 'var(--muted-foreground)';
+      const sw = on ? 2.3 : 1.5;
+      const bg = 'var(--card)';
+      const chY = y + gDir * 9;
+      const gY = y + gDir * 14;
+      const bY = y + gDir * 18;
+      const gEnd = y + gDir * 28;
+
+      let s = '';
+      if (on) {
+        s += `<rect x="${x - 20}" y="${y - 16}" width="40" height="32" rx="4" fill="var(--success)" fill-opacity="0.1" />`;
+      }
+      s += `<line x1="${x - 22}" y1="${y}" x2="${x - 10}" y2="${y}" stroke="${stroke}" stroke-width="${sw}" />`;
+      s += `<line x1="${x + 10}" y1="${y}" x2="${x + 22}" y2="${y}" stroke="${stroke}" stroke-width="${sw}" />`;
+      s += `<polyline points="${x - 10},${y} ${x - 10},${chY} ${x + 10},${chY} ${x + 10},${y}" fill="none" stroke="${stroke}" stroke-width="${sw}" />`;
+      s += `<line x1="${x - 10}" y1="${gY}" x2="${x + 10}" y2="${gY}" stroke="${stroke}" stroke-width="${sw}" />`;
+      if (isP) {
+        s += `<circle cx="${x}" cy="${bY}" r="3" fill="${bg}" stroke="${stroke}" stroke-width="1.5" />`;
+        s += `<line x1="${x}" y1="${bY + gDir * 3}" x2="${x}" y2="${gEnd}" stroke="${opts.gColor || stroke}" stroke-width="1.7" />`;
+      } else {
+        s += `<line x1="${x}" y1="${gY}" x2="${x}" y2="${gEnd}" stroke="${opts.gColor || stroke}" stroke-width="1.7" />`;
+      }
+      if (opts.inst) {
+        const ty = opts.ty ?? (y - gDir * 13);
+        s += `<text x="${x}" y="${ty}" text-anchor="middle" font-size="10.5" font-weight="bold" font-family="monospace" fill="var(--foreground)">${opts.inst}</text>`;
+        s += `<text x="${x}" y="${ty + 11}" text-anchor="middle" font-size="9.5" font-family="monospace" fill="${on ? 'var(--success)' : 'var(--primary)'}">${opts.cell}</text>`;
+      }
+      return s;
+    }
+
+    function render6T() {
+      const q = state.q;
+      const qb = q ? 0 : 1;
+      const wl = state.wl;
+      const qCol = q ? 'var(--error)' : 'var(--chart-1)';
+      const qbCol = qb ? 'var(--error)' : 'var(--chart-1)';
+      const wlCol = wl ? 'var(--warning)' : 'var(--muted-foreground)';
+      let s = '';
+
+      // Rails
+      s += `<line x1="65" y1="26" x2="395" y2="26" stroke="var(--error)" stroke-width="2.4" />`;
+      s += `<text x="65" y="17" font-size="11.5" font-weight="bold" font-family="monospace" fill="var(--error)">vdd! (VDD)</text>`;
+      s += `<line x1="65" y1="274" x2="395" y2="274" stroke="var(--muted-foreground)" stroke-width="2.4" />`;
+      s += `<text x="65" y="290" font-size="11.5" font-weight="bold" font-family="monospace" fill="var(--muted-foreground)">gnd! (0V)</text>`;
+
+      // BL / BLB vertical lines
+      s += `<line x1="42" y1="36" x2="42" y2="264" stroke="var(--chart-2)" stroke-width="2.5" />`;
+      s += `<text x="42" y="28" text-anchor="middle" font-size="12" font-weight="bold" font-family="monospace" fill="var(--chart-2)">BL</text>`;
+      s += `<line x1="418" y1="36" x2="418" y2="264" stroke="var(--chart-3)" stroke-width="2.5" />`;
+      s += `<text x="418" y="28" text-anchor="middle" font-size="12" font-weight="bold" font-family="monospace" fill="var(--chart-3)">BLB</text>`;
+
+      // Left inverter (PU1 + PD1) at x=165 driving Q
+      s += `<line x1="165" y1="26" x2="165" y2="58" stroke="var(--foreground)" stroke-width="1.8" />` + dot(165, 26, 'var(--error)');
+      s += vMos('PMOS', 165, 80, { dir: 1, inst: 'PU1', cell: 'PMOS', on: qb === 0, gColor: qbCol });
+      s += `<line x1="165" y1="102" x2="165" y2="198" stroke="${qCol}" stroke-width="2.2" />`;
+      s += vMos('NMOS', 165, 220, { dir: 1, inst: 'PD1', cell: '2×NMOS', on: qb === 1, gColor: qbCol });
+      s += `<line x1="165" y1="242" x2="165" y2="274" stroke="var(--foreground)" stroke-width="1.8" />` + dot(165, 274, 'var(--muted-foreground)');
+
+      // Right inverter (PU2 + PD2) at x=295 driving QB
+      s += `<line x1="295" y1="26" x2="295" y2="58" stroke="var(--foreground)" stroke-width="1.8" />` + dot(295, 26, 'var(--error)');
+      s += vMos('PMOS', 295, 80, { dir: -1, inst: 'PU2', cell: 'PMOS', on: q === 0, gColor: qCol });
+      s += `<line x1="295" y1="102" x2="295" y2="198" stroke="${qbCol}" stroke-width="2.2" />`;
+      s += vMos('NMOS', 295, 220, { dir: -1, inst: 'PD2', cell: '2×NMOS', on: q === 1, gColor: qCol });
+      s += `<line x1="295" y1="242" x2="295" y2="274" stroke="var(--foreground)" stroke-width="1.8" />` + dot(295, 274, 'var(--muted-foreground)');
+
+      // Cross-coupling wires: Q (x=165, y=148) -> right gates (x=323); QB (x=295, y=156) -> left gates (x=137)
+      s += dot(165, 148, qCol);
+      s += `<polyline points="165,148 215,148 238,118 332,118" fill="none" stroke="${qCol}" stroke-width="1.8" />`;
+      s += `<polyline points="323,80 332,80 332,220 323,220" fill="none" stroke="${qCol}" stroke-width="1.8" />` + dot(332, 118, qCol);
+      s += `<text x="174" y="138" font-size="12" font-weight="bold" font-family="monospace" fill="${qCol}">Q=${q}</text>`;
+
+      s += dot(295, 156, qbCol);
+      s += `<polyline points="295,156 245,156 222,184 128,184" fill="none" stroke="${qbCol}" stroke-width="1.8" />`;
+      s += `<polyline points="137,80 128,80 128,220 137,220" fill="none" stroke="${qbCol}" stroke-width="1.8" />` + dot(128, 184, qbCol);
+      s += `<text x="266" y="146" font-size="12" font-weight="bold" font-family="monospace" fill="${qbCol}">QB=${qb}</text>`;
+
+      // Pass gates PG1 (x=96, y=148) & PG2 (x=364, y=156)
+      s += `<line x1="42" y1="148" x2="74" y2="148" stroke="var(--chart-2)" stroke-width="2" />` + dot(42, 148, 'var(--chart-2)');
+      s += `<line x1="118" y1="148" x2="165" y2="148" stroke="${qCol}" stroke-width="2" />`;
+      s += hMos('NMOS', 96, 148, { gDir: 1, inst: 'PG1', cell: 'NMOS', on: wl === 1, gColor: wlCol, ty: 112 });
+
+      s += `<line x1="295" y1="156" x2="342" y2="156" stroke="${qbCol}" stroke-width="2" />`;
+      s += `<line x1="386" y1="156" x2="418" y2="156" stroke="var(--chart-3)" stroke-width="2" />` + dot(418, 156, 'var(--chart-3)');
+      s += hMos('NMOS', 364, 156, { gDir: 1, inst: 'PG2', cell: 'NMOS', on: wl === 1, gColor: wlCol, ty: 120 });
+
+      // Bottom WL bus connecting PG1 & PG2 gates
+      s += `<polyline points="96,176 96,312 364,312 364,184" fill="none" stroke="${wlCol}" stroke-width="2" />`;
+      s += `<line x1="28" y1="312" x2="96" y2="312" stroke="${wlCol}" stroke-width="2" />` + dot(96, 312, wlCol);
+      s += `<text x="24" y="316" text-anchor="end" font-size="12" font-weight="bold" font-family="monospace" fill="${wlCol}">WL=${wl}</text>`;
+      return s;
+    }
+
+    function renderPrecharge() {
+      const prc = state.prc;
+      const on = prc === 0;
+      const pCol = on ? 'var(--success)' : 'var(--muted-foreground)';
+      let s = '';
+
+      s += `<line x1="70" y1="34" x2="390" y2="34" stroke="var(--error)" stroke-width="2.6" />`;
+      s += `<text x="70" y="22" font-size="12" font-weight="bold" font-family="monospace" fill="var(--error)">vdd! (VDD)</text>`;
+
+      // BL & BLB
+      s += `<line x1="130" y1="145" x2="130" y2="296" stroke="var(--chart-2)" stroke-width="2.5" />`;
+      s += `<text x="130" y="314" text-anchor="middle" font-size="12.5" font-weight="bold" font-family="monospace" fill="var(--chart-2)">BL ${on ? '(VDD)' : '(Float)'}</text>`;
+      s += `<line x1="330" y1="145" x2="330" y2="296" stroke="var(--chart-3)" stroke-width="2.5" />`;
+      s += `<text x="330" y="314" text-anchor="middle" font-size="12.5" font-weight="bold" font-family="monospace" fill="var(--chart-3)">BLB ${on ? '(VDD)' : '(Float)'}</text>`;
+
+      // Mp1 & Mp2
+      s += `<line x1="130" y1="34" x2="130" y2="74" stroke="var(--foreground)" stroke-width="2" />` + dot(130, 34, 'var(--error)');
+      s += vMos('PMOS', 130, 96, { dir: 1, inst: 'Mp1', cell: 'PMOS', on, gColor: pCol });
+      s += `<line x1="130" y1="118" x2="130" y2="195" stroke="var(--chart-2)" stroke-width="2" />`;
+
+      s += `<line x1="330" y1="34" x2="330" y2="74" stroke="var(--foreground)" stroke-width="2" />` + dot(330, 34, 'var(--error)');
+      s += vMos('PMOS', 330, 96, { dir: -1, inst: 'Mp2', cell: 'PMOS', on, gColor: pCol });
+      s += `<line x1="330" y1="118" x2="330" y2="195" stroke="var(--chart-3)" stroke-width="2" />`;
+
+      // Meq bridging BL & BLB at y=195
+      s += `<line x1="130" y1="195" x2="208" y2="195" stroke="var(--chart-2)" stroke-width="2" />` + dot(130, 195, 'var(--chart-2)');
+      s += `<line x1="252" y1="195" x2="330" y2="195" stroke="var(--chart-3)" stroke-width="2" />` + dot(330, 195, 'var(--chart-3)');
+      s += hMos('PMOS', 230, 195, { gDir: -1, inst: 'Meq', cell: 'PMOS', on, gColor: pCol, ty: 222 });
+
+      // PRC bus connecting all 3 gates
+      s += `<polyline points="102,96 76,96 76,144 230,144 230,167" fill="none" stroke="${pCol}" stroke-width="2" />`;
+      s += `<polyline points="230,144 358,144 358,96" fill="none" stroke="${pCol}" stroke-width="2" />` + dot(230, 144, pCol);
+      s += `<line x1="38" y1="144" x2="76" y2="144" stroke="${pCol}" stroke-width="2.2" />` + dot(76, 144, pCol);
+      s += `<text x="34" y="148" text-anchor="end" font-size="12" font-weight="bold" font-family="monospace" fill="${pCol}">PRC=${prc}</text>`;
+      return s;
+    }
+
+    function renderWriteDriver() {
+      const m = state.wdMode;
+      const wrEn = m !== 'off';
+      const data = m === 'write1' ? 1 : 0;
+      const drvBl = wrEn && data === 0;
+      const drvBlb = wrEn && data === 1;
+      const enCol = wrEn ? 'var(--success)' : 'var(--muted-foreground)';
+      let s = '';
+
+      // Top control boxes
+      s += `<rect x="20" y="20" width="150" height="72" rx="7" fill="var(--background)" stroke="${enCol}" stroke-width="1.6" />`;
+      s += `<text x="95" y="42" text-anchor="middle" font-size="11" font-weight="bold" font-family="monospace" fill="var(--foreground)">NAND2(WEN, PRC)</text>`;
+      s += `<text x="95" y="60" text-anchor="middle" font-size="10.5" font-family="monospace" fill="${enCol}">WR_EN_B = ${wrEn ? 0 : 1}</text>`;
+      s += `<text x="95" y="78" text-anchor="middle" font-size="10" font-family="monospace" fill="var(--muted-foreground)">${m === 'off' ? 'PRC=0/WEN=0 关断' : 'WEN=1, PRC=1 使能'}</text>`;
+
+      s += `<rect x="20" y="114" width="150" height="58" rx="7" fill="var(--background)" stroke="var(--border)" stroke-width="1.5" />`;
+      s += `<text x="95" y="136" text-anchor="middle" font-size="11" font-weight="bold" font-family="monospace" fill="var(--foreground)">D_B = INV(DATA)</text>`;
+      s += `<text x="95" y="156" text-anchor="middle" font-size="11" font-family="monospace" fill="var(--primary)">DATA=${data}, D_B=${data ? 0 : 1}</text>`;
+
+      // NOR2 gates driving M_bl and M_blb
+      const cBl = drvBl ? 'var(--success)' : 'var(--muted-foreground)';
+      const cBlb = drvBlb ? 'var(--success)' : 'var(--muted-foreground)';
+
+      s += `<rect x="200" y="42" width="115" height="44" rx="6" fill="var(--background)" stroke="${cBl}" stroke-width="1.7" />`;
+      s += `<text x="257" y="61" text-anchor="middle" font-size="10.5" font-weight="bold" font-family="monospace" fill="var(--foreground)">NOR2(WR_EN_B,DATA)</text>`;
+      s += `<text x="257" y="77" text-anchor="middle" font-size="10.5" font-family="monospace" fill="${cBl}">DRV_BL = ${drvBl ? 1 : 0}</text>`;
+
+      s += `<rect x="200" y="122" width="115" height="44" rx="6" fill="var(--background)" stroke="${cBlb}" stroke-width="1.7" />`;
+      s += `<text x="257" y="141" text-anchor="middle" font-size="10.5" font-weight="bold" font-family="monospace" fill="var(--foreground)">NOR2(WR_EN_B,D_B)</text>`;
+      s += `<text x="257" y="157" text-anchor="middle" font-size="10.5" font-family="monospace" fill="${cBlb}">DRV_BLB = ${drvBlb ? 1 : 0}</text>`;
+
+      // Wires from left boxes to NOR2
+      s += `<line x1="170" y1="56" x2="200" y2="56" stroke="${enCol}" stroke-width="1.6" />`;
+      s += `<polyline points="184,56 184,134 200,134" fill="none" stroke="${enCol}" stroke-width="1.6" />` + dot(184, 56, enCol);
+      s += `<line x1="170" y1="150" x2="200" y2="150" stroke="var(--primary)" stroke-width="1.6" />`;
+
+      // Bottom ground rail & two pull-down NMOS
+      s += `<line x1="210" y1="296" x2="435" y2="296" stroke="var(--muted-foreground)" stroke-width="2.4" />`;
+      s += `<text x="210" y="313" font-size="11.5" font-weight="bold" font-family="monospace" fill="var(--muted-foreground)">gnd! (0V)</text>`;
+
+      // M_bl at x=290, y=246
+      s += `<line x1="290" y1="194" x2="290" y2="224" stroke="var(--chart-2)" stroke-width="2.2" />`;
+      s += `<text x="290" y="186" text-anchor="middle" font-size="12" font-weight="bold" font-family="monospace" fill="var(--chart-2)">BL ${drvBl ? '→ 0V' : '(Hi-Z)'}</text>`;
+      s += vMos('NMOS', 290, 246, { dir: 1, inst: 'M_bl', cell: '3×NMOS', on: drvBl, gColor: cBl });
+      s += `<line x1="290" y1="268" x2="290" y2="296" stroke="var(--foreground)" stroke-width="1.8" />` + dot(290, 296, 'var(--muted-foreground)');
+      s += `<polyline points="315,64 334,64 334,186 248,186 248,246 262,246" fill="none" stroke="${cBl}" stroke-width="1.7" />`;
+
+      // M_blb at x=395, y=246
+      s += `<line x1="395" y1="194" x2="395" y2="224" stroke="var(--chart-3)" stroke-width="2.2" />`;
+      s += `<text x="395" y="186" text-anchor="middle" font-size="12" font-weight="bold" font-family="monospace" fill="var(--chart-3)">BLB ${drvBlb ? '→ 0V' : '(Hi-Z)'}</text>`;
+      s += vMos('NMOS', 395, 246, { dir: 1, inst: 'M_blb', cell: '3×NMOS', on: drvBlb, gColor: cBlb });
+      s += `<line x1="395" y1="268" x2="395" y2="296" stroke="var(--foreground)" stroke-width="1.8" />` + dot(395, 296, 'var(--muted-foreground)');
+      s += `<polyline points="315,144 356,144 356,246 367,246" fill="none" stroke="${cBlb}" stroke-width="1.7" />`;
+      return s;
+    }
+
+    function renderSenseAmp() {
+      const m = state.saMode;
+      const en = m !== 'standby';
+      const outVal = m === 'read0' ? 0 : 1;
+      const enCol = en ? 'var(--success)' : 'var(--muted-foreground)';
+      const outCol = outVal ? 'var(--error)' : 'var(--chart-1)';
+      let s = '';
+
+      // Rails
+      s += `<line x1="80" y1="24" x2="430" y2="24" stroke="var(--error)" stroke-width="2.4" />`;
+      s += `<text x="80" y="15" font-size="11.5" font-weight="bold" font-family="monospace" fill="var(--error)">vdd! (VDD)</text>`;
+      s += `<line x1="80" y1="296" x2="340" y2="296" stroke="var(--muted-foreground)" stroke-width="2.4" />`;
+      s += `<text x="80" y="313" font-size="11.5" font-weight="bold" font-family="monospace" fill="var(--muted-foreground)">gnd! (0V)</text>`;
+
+      // Current mirror PMOS M3 (x=135) & M4 (x=235) at y=68
+      s += `<line x1="135" y1="24" x2="135" y2="46" stroke="var(--foreground)" stroke-width="1.8" />` + dot(135, 24, 'var(--error)');
+      s += vMos('PMOS', 135, 68, { dir: -1, inst: 'M3', cell: 'PMOS', on: en, gColor: 'var(--foreground)' });
+      s += `<line x1="235" y1="24" x2="235" y2="46" stroke="var(--foreground)" stroke-width="1.8" />` + dot(235, 24, 'var(--error)');
+      s += vMos('PMOS', 235, 68, { dir: 1, inst: 'M4', cell: 'PMOS', on: en && m === 'read1', gColor: 'var(--foreground)' });
+
+      // Mirror gate connection & M3 diode link
+      s += `<line x1="163" y1="68" x2="207" y2="68" stroke="var(--foreground)" stroke-width="1.8" />`;
+      s += `<polyline points="185,68 185,108 135,108" fill="none" stroke="var(--foreground)" stroke-width="1.8" />` + dot(185, 68) + dot(135, 108);
+      s += `<text x="115" y="106" text-anchor="end" font-size="10" font-family="monospace" fill="var(--muted-foreground)">node_L</text>`;
+
+      // Diff pair M1 (x=135, BL) & M2 (x=235, BLB) at y=156
+      s += `<line x1="135" y1="90" x2="135" y2="134" stroke="var(--foreground)" stroke-width="1.8" />`;
+      s += vMos('NMOS', 135, 156, { dir: 1, inst: 'M1', cell: '2×NMOS', on: en && m === 'read1', gColor: 'var(--chart-2)' });
+      s += `<text x="98" y="160" text-anchor="end" font-size="11.5" font-weight="bold" font-family="monospace" fill="var(--chart-2)">BL</text>`;
+
+      s += `<line x1="235" y1="90" x2="235" y2="134" stroke="${outCol}" stroke-width="2" />`;
+      s += vMos('NMOS', 235, 156, { dir: -1, inst: 'M2', cell: '2×NMOS', on: en && m === 'read0', gColor: 'var(--chart-3)' });
+      s += `<text x="272" y="160" font-size="11.5" font-weight="bold" font-family="monospace" fill="var(--chart-3)">BLB</text>`;
+
+      // Tail node at y=198 -> M5 at x=185, y=244
+      s += `<polyline points="135,178 135,198 235,198 235,178" fill="none" stroke="var(--foreground)" stroke-width="1.8" />`;
+      s += `<line x1="185" y1="198" x2="185" y2="222" stroke="var(--foreground)" stroke-width="1.8" />` + dot(185, 198);
+      s += vMos('NMOS', 185, 244, { dir: 1, inst: 'M5', cell: '2×NMOS', on: en, gColor: enCol });
+      s += `<line x1="185" y1="266" x2="185" y2="296" stroke="var(--foreground)" stroke-width="1.8" />` + dot(185, 296, 'var(--muted-foreground)');
+      s += `<text x="148" y="248" text-anchor="end" font-size="10.5" font-weight="bold" font-family="monospace" fill="${enCol}">SA_EN=${en ? 1 : 0}</text>`;
+
+      // M6 reset PMOS at x=318, y=68 connected to out_diff (y=112)
+      s += `<line x1="318" y1="24" x2="318" y2="46" stroke="var(--foreground)" stroke-width="1.8" />` + dot(318, 24, 'var(--error)');
+      s += vMos('PMOS', 318, 68, { dir: 1, inst: 'M6', cell: 'PMOS', on: !en, gColor: enCol });
+      s += `<text x="288" y="72" text-anchor="end" font-size="10" font-family="monospace" fill="${enCol}">SA_EN</text>`;
+      s += `<polyline points="235,112 318,112 318,90" fill="none" stroke="${outCol}" stroke-width="2" />` + dot(235, 112, outCol);
+
+      // Output 2-stage buffer -> READ_DATA
+      s += `<line x1="318" y1="112" x2="345" y2="112" stroke="${outCol}" stroke-width="2" />` + dot(318, 112, outCol);
+      s += `<rect x="345" y="92" width="102" height="58" rx="6" fill="var(--background)" stroke="${outCol}" stroke-width="1.8" />`;
+      s += `<text x="396" y="112" text-anchor="middle" font-size="10.5" font-weight="bold" font-family="monospace" fill="var(--foreground)">INV_2x →</text>`;
+      s += `<text x="396" y="127" text-anchor="middle" font-size="10.5" font-weight="bold" font-family="monospace" fill="var(--primary)">3×INV_2x (并)</text>`;
+      s += `<text x="396" y="143" text-anchor="middle" font-size="10" font-family="monospace" fill="${outCol}">READ_DATA=${outVal}</text>`;
+
+      // SA_EN note box
+      s += `<rect x="20" y="218" width="102" height="48" rx="6" fill="var(--background)" stroke="var(--border)" stroke-width="1.4" />`;
+      s += `<text x="71" y="238" text-anchor="middle" font-size="10" font-weight="bold" font-family="monospace" fill="var(--foreground)">SA_EN =</text>`;
+      s += `<text x="71" y="254" text-anchor="middle" font-size="10" font-family="monospace" fill="${enCol}">INV(NAND2(REN,PRC))</text>`;
+      return s;
+    }
+
+    function renderUI() {
+      const c = CELLS[state.cell];
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const active = btn.dataset.cell === state.cell;
+        btn.className = active
+          ? 'tab-btn px-2.5 py-1 rounded text-xs font-semibold border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors'
+          : 'tab-btn px-2.5 py-1 rounded text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)] transition-colors';
+      });
+
+      const ctrl = document.getElementById('stateControls');
+      if (state.cell === 'cell6t') {
+        ctrl.innerHTML = `
+          <button data-act="q" type="button" class="px-2 py-0.5 rounded font-mono font-semibold border border-[var(--border)] bg-[var(--card)]">Q=${state.q}</button>
+          <button data-act="wl" type="button" class="px-2 py-0.5 rounded font-mono font-semibold border ${state.wl ? 'border-[var(--warning)] text-[var(--warning)]' : 'border-[var(--border)] text-[var(--muted-foreground)]'} bg-[var(--card)]">WL=${state.wl}</button>`;
+        ctrl.querySelector('[data-act="q"]').onclick = () => { state.q = state.q ? 0 : 1; renderUI(); };
+        ctrl.querySelector('[data-act="wl"]').onclick = () => { state.wl = state.wl ? 0 : 1; renderUI(); };
+      } else if (state.cell === 'precharge') {
+        ctrl.innerHTML = `
+          <button data-act="prc" type="button" class="px-2.5 py-0.5 rounded font-mono font-semibold border ${state.prc === 0 ? 'border-[var(--success)] text-[var(--success)]' : 'border-[var(--border)] text-[var(--muted-foreground)]'} bg-[var(--card)]">${state.prc === 0 ? 'PRC=0 (预充中)' : 'PRC=1 (释放)'}</button>`;
+        ctrl.querySelector('[data-act="prc"]').onclick = () => { state.prc = state.prc ? 0 : 1; renderUI(); };
+      } else if (state.cell === 'write_driver') {
+        const opts = [['off', '关断'], ['write1', '写 1'], ['write0', '写 0']];
+        ctrl.innerHTML = opts.map(([k, lbl]) =>
+          `<button data-wd="${k}" type="button" class="px-2 py-0.5 rounded font-semibold border ${state.wdMode === k ? 'border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]' : 'border-[var(--border)] bg-[var(--card)]'}">${lbl}</button>`
+        ).join('');
+        ctrl.querySelectorAll('[data-wd]').forEach((b) => { b.onclick = () => { state.wdMode = b.dataset.wd; renderUI(); }; });
+      } else {
+        const opts = [['standby', '待机'], ['read1', '读 1'], ['read0', '读 0']];
+        ctrl.innerHTML = opts.map(([k, lbl]) =>
+          `<button data-sa="${k}" type="button" class="px-2 py-0.5 rounded font-semibold border ${state.saMode === k ? 'border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]' : 'border-[var(--border)] bg-[var(--card)]'}">${lbl}</button>`
+        ).join('');
+        ctrl.querySelectorAll('[data-sa]').forEach((b) => { b.onclick = () => { state.saMode = b.dataset.sa; renderUI(); }; });
+      }
+
+      document.getElementById('cellTitle').textContent = c.title;
+      document.getElementById('cellBadge').textContent = c.badge;
+      document.getElementById('cellRole').textContent = c.role;
+
+      document.getElementById('pinList').innerHTML = c.pins.map((p) =>
+        `<span class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] font-mono text-xs"><strong class="text-[var(--foreground)]">${p.name}</strong> <span class="text-[var(--muted-foreground)]">(${p.dir})</span></span>`
+      ).join('');
+
+      document.getElementById('bomBody').innerHTML = c.bom.map((row) =>
+        `<tr class="border-b border-[var(--card-border)] last:border-b-0">
+          <td class="py-1 pr-1 font-mono text-[var(--foreground)]">${row.inst}</td>
+          <td class="py-1 pr-1 font-mono font-semibold text-[var(--primary)]">${row.cell}</td>
+          <td class="py-1 text-[var(--muted-foreground)]">${row.topo}</td>
+        </tr>`
+      ).join('');
+
+      document.getElementById('cellTip').textContent = c.tip;
+
+      const svg = document.getElementById('schematicSvg');
+      if (state.cell === 'cell6t') svg.innerHTML = render6T();
+      else if (state.cell === 'precharge') svg.innerHTML = renderPrecharge();
+      else if (state.cell === 'write_driver') svg.innerHTML = renderWriteDriver();
+      else svg.innerHTML = renderSenseAmp();
+    }
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.cell = btn.dataset.cell;
+        renderUI();
+      });
+    });
+
+    renderUI();
+  </script>
+</body>
+</html>

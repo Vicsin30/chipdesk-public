@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>ChipDesk · 从 SRAM 读懂 8–4–4 加速器</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f5f4ec; --surface: #fffdf5; --ink: #1a2b29; --muted: #465e57;
+      --teal: #166458; --wash: #e2efe7; --rule: #a2b1a7; --warn: #9b3922;
+      --sans: 'Noto Sans SC', 'Microsoft YaHei', 'PingFang SC', sans-serif;
+      --serif: 'Noto Serif SC', 'Songti SC', 'SimSun', serif;
+      --mono: Consolas, 'Courier New', monospace;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --paper: #142520; --surface: #1b3029; --ink: #edf1e7; --muted: #b4c8bc;
+      --teal: #95e3c7; --wash: #254538; --rule: #648072; --warn: #ffae96;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-padding-top: 68px; }
+    body { margin: 0; font: 16px/1.75 var(--sans); color: var(--ink); background: var(--paper); }
+    h1, h2, h3, p, figure, dl, fieldset { margin: 0; }
+    h1, h2 { font-family: var(--serif); line-height: 1.24; }
+    h1 { font-size: clamp(36px, 5.15vw, 68px); letter-spacing: -.035em; }
+    h2 { font-size: clamp(26px, 3.2vw, 40px); }
+    h3 { font-size: 1.1rem; line-height: 1.45; }
+    p + p { margin-top: .65em; }
+    a { color: var(--teal); text-underline-offset: .23em; }
+    button, select { font: inherit; color: inherit; }
+    button, select, .action {
+      min-height: 44px; border: 1px solid var(--rule); border-radius: 4px;
+      background: var(--surface); padding: 7px 12px;
+    }
+    button, select, summary { cursor: pointer; }
+    button:hover, select:hover, .action:hover { border-color: var(--teal); background: var(--wash); }
+    button[aria-pressed="true"] { border-color: var(--teal); background: var(--wash); font-weight: 700; }
+    button:disabled { cursor: default; color: var(--muted); background: var(--paper); }
+    :focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+    code, .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    code { font-size: .96em; overflow-wrap: anywhere; }
+    small, .small { font-size: .875rem; }
+    .muted { color: var(--muted); }
+    .wrap { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
+    .skip { position: fixed; transform: translateY(-150%); background: var(--surface); padding: 8px 12px; z-index: 4; }
+    .skip:focus { transform: none; }
+    header { position: sticky; top: 0; z-index: 3; background: var(--paper); border-bottom: 1px solid var(--rule); }
+    .bar { display: flex; align-items: center; gap: 16px; min-height: 58px; }
+    .brand { font-weight: 750; color: var(--ink); text-decoration: none; }
+    .bar nav { display: flex; gap: clamp(8px, 2.5vw, 28px); margin-left: auto; }
+    .bar nav a { display: flex; align-items: center; min-height: 44px; color: var(--muted); text-decoration: none; font-size: .88rem; }
+    .bar nav a:hover { color: var(--teal); text-decoration: underline; }
+    #theme { flex: none; font-size: .84rem; }
+    .intro { display: grid; grid-template-columns: .94fr 1.06fr; gap: clamp(24px, 5vw, 70px); padding-block: clamp(36px, 6vw, 76px); align-items: center; }
+    .lede { margin-top: 20px; max-width: 33em; }
+    .jump { display: flex; flex-wrap: wrap; gap: 10px 16px; margin-top: 22px; align-items: center; }
+    .action { display: inline-flex; align-items: center; background: var(--wash); color: var(--ink); border-color: var(--teal); font-weight: 700; text-decoration: none; }
+    .trace { background: var(--surface); border-block: 2px solid var(--teal); padding: clamp(14px, 3vw, 26px); }
+    .trace figcaption { margin-bottom: 13px; }
+    .trace-row, .trace-head { display: grid; grid-template-columns: .75fr 1fr 1fr .95fr; gap: 6px; align-items: center; text-align: center; }
+    .trace-head { color: var(--muted); font-size: .81rem; }
+    .trace-row { border-bottom: 1px solid var(--rule); padding-block: 7px; }
+    .trace-row strong { font: 700 1.35rem var(--mono); color: var(--teal); }
+    .trace-result { display: flex; gap: 12px; align-items: baseline; justify-content: space-between; padding-top: 10px; }
+    .trace-result strong { color: var(--teal); font: 700 2.45rem/1 var(--mono); }
+    .trace p { margin-top: 14px; }
+    .lesson { padding-block: clamp(32px, 5.4vw, 68px); border-top: 1px solid var(--rule); }
+    .section-head { display: grid; gap: 10px; margin-bottom: 24px; }
+    .section-head p, .prose { max-width: 66ch; }
+    .route { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin-block: 18px 24px; }
+    .route b { color: var(--teal); }
+    .flow-map { display: grid; grid-template-columns: 1.1fr .85fr 1fr; gap: 6px; margin-block: 4px 18px; }
+    .flow-map > div { padding: 8px 12px; border-top: 1px solid var(--rule); background: var(--surface); }
+    .flow-map .controller { grid-column: 1 / -1; border-top: 2px solid var(--teal); background: var(--wash); }
+    .flow-map .return { grid-column: 1 / -1; border-bottom: 1px solid var(--rule); }
+    .flow-map span { display: block; color: var(--muted); font-size: .85rem; }
+    .flow-map .controller span, .flow-map .return span { display: inline; }
+    .source { color: var(--muted); font-size: .85rem; margin-top: 14px; }
+    .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr); gap: clamp(18px, 4vw, 48px); align-items: start; }
+    .logic { border-top: 2px solid var(--teal); background: var(--surface); padding: clamp(12px, 2.8vw, 24px); min-width: 0; }
+    .controls { display: flex; align-items: end; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 14px; }
+    .controls label { display: grid; gap: 3px; font-size: .86rem; }
+    .controls select { max-width: 100%; }
+    .controls button { flex: none; }
+    .signals { display: grid; grid-template-columns: repeat(3, 1fr); border-block: 1px solid var(--rule); }
+    .signals > div { min-width: 0; padding: 8px 5px; text-align: center; }
+    .signals > div + div { border-left: 1px solid var(--rule); }
+    .signals dd { margin: 0; font: 700 1.35rem/1.5 var(--mono); color: var(--teal); }
+    .phase { font-weight: 700; margin-block: 12px 4px; }
+    .phase.warn, .warn { color: var(--warn); }
+    .bitlines { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-block: 12px; text-align: center; }
+    .bitlines > div { border: 1px solid var(--rule); padding: 6px 2px; background: var(--paper); min-width: 0; }
+    .bitlines span { display: block; font-size: .85rem; }
+    .rule-list { margin: 12px 0 0; padding-left: 1.4em; }
+    .rule-list li + li { margin-top: 8px; }
+    details { border-top: 1px solid var(--rule); margin-top: 16px; }
+    summary { min-height: 44px; padding-block: 9px; font-weight: 700; color: var(--teal); }
+    details > p, details > .table-wrap, details > figure { margin-block: 6px 12px; }
+    .table-wrap { overflow-x: auto; max-width: 100%; }
+    table { border-collapse: collapse; width: 100%; font-size: .91rem; }
+    th, td { border-bottom: 1px solid var(--rule); text-align: left; padding: 7px 8px; vertical-align: top; }
+    th { background: var(--wash); }
+    .active-row td { background: var(--wash); font-weight: 700; }
+    .calc-notes { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 4vw, 48px); margin-top: 20px; }
+    .calc-notes article { padding-top: 12px; border-top: 2px solid var(--teal); }
+    .calc-notes p { margin-top: 8px; }
+    .formula { display: block; width: fit-content; max-width: 100%; padding: 7px 10px; margin-block: 10px; background: var(--wash); }
+    .runner { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 18px; align-items: start; }
+    .address-board { display: grid; gap: 7px; min-width: 0; }
+    .address-board h3 { margin-top: 8px; font-size: .94rem; }
+    .addresses { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+    .addresses button { padding: 5px; }
+    .addresses small { margin-left: 2px; }
+    .run-controls { display: flex; gap: 6px; margin-top: 8px; }
+    .run-controls > button { flex: 1; padding-inline: 4px; }
+    .receipt { min-width: 0; background: var(--surface); padding: clamp(14px, 2.5vw, 26px); border-top: 2px solid var(--teal); }
+    .receipt-head h3 { font-size: clamp(18px, 3.5vw, 26px); }
+    .receipt-head p { margin-top: 5px; }
+    .operands { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 20px; margin-block: 16px 12px; }
+    .operands > div { min-width: 0; border-top: 1px solid var(--rule); padding-top: 7px; }
+    .operands code { display: block; font-size: .9rem; }
+    .operation { background: var(--wash); padding: 10px 13px; border-left: 3px solid var(--teal); }
+    .operation p + p { margin-top: 4px; }
+    .operation strong { color: var(--teal); }
+    .lanes th, .lanes td { text-align: center; white-space: nowrap; padding-inline: 6px; }
+    .lanes th:first-child { text-align: left; }
+    .buffer { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .buffer h3 { font-size: .9rem; margin-bottom: 5px; }
+    .cells { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+    .cells div { border: 1px solid var(--rule); padding: 2px; text-align: center; color: var(--muted); transition: background-color .17s; }
+    .cells span { display: block; font: 700 1.05rem/1.5 var(--mono); color: var(--ink); }
+    .cells .current { color: var(--teal); border-color: var(--teal); background: var(--wash); }
+    .result { margin-top: 10px; }
+    .quiz { padding: 9px 0 14px; }
+    .quiz fieldset { padding: 0; border: 0; }
+    .quiz legend { padding: 0; margin-bottom: 7px; }
+    .quiz .choices, .settings { display: flex; flex-wrap: wrap; gap: 6px; }
+    .quiz .feedback { margin-block: 8px 0; }
+    .quiz .feedback:empty { display: none; }
+    .figures figure { margin-bottom: 15px; }
+    .figures img { width: 100%; min-width: 760px; height: auto; display: block; background: #fff; border: 1px solid var(--rule); }
+    .figures figcaption { margin-top: 6px; }
+    .metrics { margin-block: 16px; padding: 12px 16px; border-left: 3px solid var(--teal); background: var(--wash); }
+    footer { border-top: 1px solid var(--rule); padding-block: 18px 28px; }
+    footer details { margin: 0; border: 0; }
+    .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    @media (max-width: 780px) {
+      .wrap { width: min(680px, calc(100% - 36px)); }
+      .intro, .split { grid-template-columns: 1fr; }
+      .runner { grid-template-columns: 150px minmax(0, 1fr); }
+    }
+    @media (max-width: 570px) {
+      html { scroll-padding-top: 104px; }
+      .bar { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; padding-top: 4px; }
+      .bar nav { grid-row: 2; grid-column: 1 / -1; margin-left: 0; justify-content: space-between; }
+      .intro { padding-block: 32px; }
+      .runner, .calc-notes { grid-template-columns: minmax(0, 1fr); }
+      .address-board { grid-template-columns: 1fr 1fr; gap: 5px 10px; }
+      .address-board h3 { grid-row: 1; }
+      .addresses { grid-row: 2; }
+      .run-controls { grid-column: 1 / -1; }
+      .operands, .flow-map { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+  </style>
+</head>
+<body><a href="../index.html" style="display:inline-block;font:600 14px/2 Arial,sans-serif;color:#2056b3;background:#ebf2ff;padding:2px 14px;border-radius:9px;margin:8px 12px;text-decoration:none">← ChipDesk</a>
+  <a class="skip" href="#main">跳到正文</a>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="#main">ChipDesk 学习手册</a>
+      <nav aria-label="章节">
+        <a href="#sram">SRAM 控制</a>
+        <a href="#mac">MAC</a>
+        <a href="#system">整机推理</a>
+        <a href="#report">检查顺序</a>
+      </nav>
+      <button id="theme" type="button">切换暗色</button>
+    </div>
+  </header>
+
+  <main class="wrap" id="main">
+    <section class="intro" aria-labelledby="title">
+      <div>
+        <h1 id="title">从 SRAM 读懂<br>8–4–4 加速器</h1>
+        <p class="lede">你做的 SRAM 一次读出一行 24 位。对后面的 MAC 来说，这一行就是<strong>一个神经元的八个权重</strong>。控制器选一行，MAC 把这行权重和八个输入一一相乘，再把乘积加起来。</p>
+        <div class="jump">
+          <a class="action" href="#mac">先看 MAC 怎么算 ↓</a>
+          <a href="#sram">回顾 SRAM 控制</a>
+        </div>
+      </div>
+      <figure class="trace">
+        <figcaption><strong>先看地址 0。八个乘积里只有两个非零。</strong></figcaption>
+        <div class="trace-head" aria-hidden="true"><span>路</span><span>输入</span><span>权重</span><span>乘积</span></div>
+        <div class="trace-row"><span>第 0 路</span><code aria-label="输入 3">3</code><code aria-label="权重负 2">−2</code><strong aria-label="乘积负 6">−6</strong></div>
+        <div class="trace-row"><span>第 1 路</span><code aria-label="输入负 1">−1</code><code aria-label="权重 1">1</code><strong aria-label="乘积负 1">−1</strong></div>
+        <div class="trace-result"><span>其余六个权重是 0，求和得到</span><strong>−7</strong></div>
+        <p class="small muted">这里的 −7 是 MAC 的原始输出。量化会把它变成第一层的第一个结果。数字来自下文同一个教学样例。</p>
+      </figure>
+    </section>
+
+    <section class="lesson" id="sram" aria-labelledby="sram-title">
+      <div class="section-head">
+        <h2 id="sram-title">SRAM 控制：先分阶段，再看谁工作</h2>
+        <p>用 <code>PRC</code> 判断是否允许访问，再用 <code>REN/WEN</code> 判断本次访问的类型。<code>ADDR</code> 决定哪一条字线接通。</p>
+      </div>
+      <div class="split">
+        <div>
+          <h3>从地址到列电路</h3>
+          <ol class="rule-list">
+            <li><strong>预充。</strong><code>PRC=0</code> 时三只 PMOS 把每列的 <code>BL/BLB</code> 拉到接近 <code>VDD=0.7 V</code> 并均衡。字线全关，写驱动和读出放大器关闭。</li>
+            <li><strong>读。</strong><code>PRC=1, REN=1, WEN=0</code> 时选中一行。从预充好的高位线开始，接在存 0 节点一侧的位线先下降。读出放大器把压差变成 <code>READ_DATA</code> 的一位。24 列并行给出整行。</li>
+            <li><strong>写。</strong><code>PRC=1, REN=0, WEN=1</code> 时选中一行。写 0 拉低 <code>BL</code>，写 1 拉低 <code>BLB</code>。访问管把低电平传到对应内部节点，交叉耦合反相器建立新的 <code>Q/QB</code>。</li>
+          </ol>
+          <details>
+            <summary>译码与写驱动公式</summary>
+            <p><code>EN_B = ¬((REN ∨ WEN) ∧ PRC)</code>。<code>WL[i] = (ADDR = i) ∧ ¬EN_B</code>。例如地址 <code>100</code> 遇上读访问时，只有 <code>WL[4]</code> 为 1。v2 将地址拆成低两位预译码和带使能的高位选择，再用两输入门合成字线。</p>
+            <p><code>SA_EN = REN ∧ PRC</code>，高有效。<code>WR_EN_B = ¬(WEN ∧ PRC)</code>，低有效。列内令写入位为 <code>D</code>，两只下拉管的栅极分别接 <code>NOR(WR_EN_B, D)</code> 和 <code>NOR(WR_EN_B, ¬D)</code>。<code>WR_EN_B=1</code> 时两项都为 0。</p>
+            <p>访问前先让地址与读写请求稳定。<code>PRC↑</code> 后，字线、位线压差和读出总线仍各自需要建立时间。小实验显示控制关系和位线方向。</p>
+          </details>
+        </div>
+        <div class="logic">
+          <h3>拨一次 PRC，看三个使能</h3>
+          <div class="controls">
+            <label>请求<select id="request">
+              <option value="read">读 · REN 1 / WEN 0</option>
+              <option value="write">写 · REN 0 / WEN 1</option>
+              <option value="hold">保持 · REN 0 / WEN 0</option>
+              <option value="both">同时请求 · REN 1 / WEN 1</option>
+            </select></label>
+            <label>ADDR<select id="address" aria-label="SRAM 地址"></select></label>
+            <button id="prc" type="button" aria-pressed="false" aria-label="切换 PRC">PRC = 0</button>
+          </div>
+          <dl class="signals">
+            <div><dt><code>EN_B</code></dt><dd id="enable">1</dd></div>
+            <div><dt><code>SA_EN</code></dt><dd id="sense">0</dd></div>
+            <div><dt><code>WR_EN_B</code></dt><dd id="writer">1</dd></div>
+          </dl>
+          <p id="phase" class="phase" aria-live="polite"></p>
+          <div class="bitlines">
+            <div><code>BL</code><span id="bl"></span></div>
+            <div><code id="wl">全部 WL</code><span id="wordline"></span></div>
+            <div><code>BLB</code><span id="blb"></span></div>
+          </div>
+          <div class="controls">
+            <label>本列原值 Q<select id="stored"><option>0</option><option>1</option></select></label>
+            <label>本列写入 D<select id="payload"><option>1</option><option>0</option></select></label>
+          </div>
+          <p id="cell-note" class="small muted"></p>
+        </div>
+      </div>
+      <details>
+        <summary>四种正常状态与读写冲突速查</summary>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="SRAM 控制真值表">
+          <table id="truth">
+            <thead><tr><th scope="col">状态</th><th scope="col">PRC</th><th scope="col">REN</th><th scope="col">WEN</th><th scope="col">EN_B</th><th scope="col">SA_EN</th><th scope="col">WR_EN_B</th><th scope="col">WL</th></tr></thead>
+            <tbody>
+              <tr data-mode="precharge"><th scope="row">预充</th><td>0</td><td>任意</td><td>任意</td><td>1</td><td>0</td><td>1</td><td>全 0</td></tr>
+              <tr data-mode="hold"><th scope="row">保持</th><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td><td>全 0</td></tr>
+              <tr data-mode="read"><th scope="row">读</th><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td><td>选中行 = 1</td></tr>
+              <tr data-mode="write"><th scope="row">写</th><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>选中行 = 1</td></tr>
+              <tr data-mode="both"><th scope="row">冲突</th><td>1</td><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td><td>选中行 = 1</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+
+    </section>
+
+    <section class="lesson" id="mac" aria-labelledby="mac-title">
+      <div class="section-head">
+        <h2 id="mac-title">MAC：八对数进来，一个和出去</h2>
+        <p>把一条 <strong>lane</strong> 理解成一对搭档。第 0 路只算 <code>x₀ × w₀</code>，第 1 路只算 <code>x₁ × w₁</code>，以此类推。示例的「累加」是在同一次计算里加这八个乘积。换一行权重，就开始新的求和。</p>
+      </div>
+      <div class="route" aria-label="MAC 与量化数据流">
+        <b>SRAM 权重 + 缓冲区激活</b><span aria-hidden="true">→</span><b>八个乘积</b><span aria-hidden="true">→</span><b>10 位内积</b><span aria-hidden="true">→</span><b>量化后的 4 位结果</b>
+      </div>
+      <div class="calc-notes">
+        <article>
+          <h3>24 位如何变成八个权重</h3>
+          <p>把 <code>READ_DATA</code> 从低位起每 3 位切一组。最低 <code>[2:0]</code> 是 <code>w₀</code>，<code>[5:3]</code> 是 <code>w₁</code>。激活就是当前送进乘法器的另一组数据，每 4 位一组，最低 <code>[3:0]</code> 对应第 0 路。相同编号的两组相乘。</p>
+          <code class="formula">0x00000E → … 001 | 110 → w₁=1，w₀=−2</code>
+          <p>各组各自按补码解释。比如 3 位 <code>110</code> 的权值是 <code>−4 + 2 + 0 = −2</code>；负号以该组最高位为准。</p>
+        </article>
+        <article>
+          <h3>为什么算完又要压回 4 位</h3>
+          <p>下一层还要用相同的 MAC，它的一路激活输入宽度是 4 位。量化按顺序做三件事：<strong>算术右移 → 取低 4 位 → 按需做 ReLU</strong>。</p>
+          <code class="formula">−7 → 右移 1 得 −4 → 1100 → ReLU 得 0</code>
+          <p>这个 0 就是 <code>h₀</code>。ReLU 开启时，看的是<strong>截断后</strong> 4 位数的符号位。第一层开启 ReLU，第二层关闭，输出分数可以为负。</p>
+        </article>
+      </div>
+      <details>
+        <summary>MAC 功能结构与位宽推导</summary>
+        <p>示例采用八个有符号乘法器和三级加法树。八个 7 位乘积先两两求和得到四个 8 位数，再得到两个 9 位数，最后得到一个 10 位数。每级相加前复制符号位扩位，让负数保持原值。</p>
+        <p>例如 <code>(−8)×(−4)=+32</code>，已经超出 6 位补码最大值 <code>+31</code>。八路最坏情况下相加得到 <code>+256</code>，又超出 9 位补码最大值 <code>+255</code>。因此要用 7 位表示单路乘积、10 位表示最终和。教学页以总线、运算和位宽为讲解边界。</p>
+      </details>
+      <details>
+        <summary>为什么正的 MAC 输出也可能被 ReLU 清零</summary>
+        <p>例如 <code>+30</code> 右移 1 位得 <code>+15</code>，低 4 位为 <code>1111</code>，按 4 位补码解释为 <code>−1</code>。如果 ReLU 开启，这个 <code>−1</code> 才被置零。移位可缩小数值，取位可能改变符号。ReLU 可以用一只 NAND2 控制四只 AND2，决定让这四位通过还是全部清零。</p>
+      </details>
+
+      <p style="margin-top: 12px"><a href="#system">接着看第一层的 h 怎么送进第二层 ↓</a></p>
+    </section>
+
+    <section class="lesson" id="system" aria-labelledby="system-title">
+      <div class="section-head">
+        <h2 id="system-title">整机：同一个 MAC，先算 h，再用 h 算 o</h2>
+        <p>这个加速器把训练好的低位宽权重存在片上 SRAM。给它一组输入，它就能用这些权重算出四个分类分数。<strong>8–4–4</strong> 对应 8 个原始输入、4 个隐藏结果、4 个输出分数。SRAM 的 8 行恰好对应这 8 个待算结果：前 4 行各算一个 <code>h</code>，后 4 行各算一个 <code>o</code>。</p>
+      </div>
+      <div class="flow-map" role="group" aria-label="整机各模块的数据流和控制">
+        <div class="controller"><strong>控制器</strong>　<span>决定读哪一行、用哪组激活、怎么量化、何时写回。</span></div>
+        <div><strong>SRAM ＋ 缓冲区</strong><span>给出一行权重和一组激活 →</span></div>
+        <div><strong>MAC</strong><span>乘加得到 10 位内积 →</span></div>
+        <div><strong>量化</strong><span>移位、截断、按需 ReLU</span></div>
+        <div class="return"><strong>↳ 4 位结果返回激活缓冲区</strong>　<span>第一层的结果留给下一层，第二层给出最终分数。</span></div>
+      </div>
+      <ol class="rule-list" style="margin-bottom: 22px">
+        <li><strong>开始。</strong>测试流程先准备权重和输入。权重写在 SRAM，8×4 位激活缓冲区提供原始输入 <code>x</code>。</li>
+        <li><strong>地址 0–3。</strong>控制器逐行取第一层权重，每次都用同一个 <code>x</code>。量化后的四个结果组成 <code>h</code>，由激活缓冲区保存。</li>
+        <li><strong>地址 4–7。</strong>MAC 激活输入改用 <code>h</code>。第二层每行只有四个有效权重，高四路权重补零，所以原来的八路硬件可以继续用。最后比较四个有符号输出，最大值的下标就是 <code>argmax</code>。</li>
+      </ol>
+      <p id="sample-note" class="small muted" style="margin-bottom: 12px">本页采用示例权重，固定右移 1 位。点一个地址，或按「下一行」走完两层。重点看地址 3 → 4 时，MAC 的激活输入换成了什么。</p>
+      <div class="runner" aria-describedby="sample-note">
+        <div class="address-board">
+          <h3>第一层 · 取 x</h3>
+          <div class="addresses" id="hidden-addresses" role="group" aria-label="第一层地址"></div>
+          <h3>第二层 · 取 h</h3>
+          <div class="addresses" id="output-addresses" role="group" aria-label="第二层地址"></div>
+          <div class="run-controls">
+            <button id="prev" type="button">上一行</button>
+            <button id="next" type="button">下一行</button>
+          </div>
+        </div>
+        <div class="receipt">
+          <div class="receipt-head">
+            <h3 id="step-title" aria-live="polite"></h3>
+            <p id="step-note" class="small muted"></p>
+          </div>
+          <div class="operands">
+            <div><strong>SRAM → MAC · 24 位权重</strong><code id="weight-word"></code><code id="weight-vector"></code></div>
+            <div><strong>缓冲区 → MAC · 32 位激活</strong><code id="activation-vector"></code><p id="activation-note" class="small muted"></p></div>
+          </div>
+          <div class="operation">
+            <p><strong>MAC 求和</strong>　<code id="mac-work"></code></p>
+            <p><strong>量化写回</strong>　<span id="quant-work"></span></p>
+          </div>
+          <details>
+            <summary>展开全部八路的位序与乘积</summary>
+            <div class="table-wrap" tabindex="0" role="region" aria-label="八路数据表">
+              <table class="lanes">
+                <thead><tr id="lane-head"><th scope="col">路号</th></tr></thead>
+                <tbody id="lane-body"></tbody>
+              </table>
+            </div>
+          </details>
+          <div class="buffer">
+            <div><h3>已得到的隐藏结果</h3><div id="hidden-cells" class="cells"></div></div>
+            <div><h3>已得到的输出分数</h3><div id="output-cells" class="cells"></div></div>
+          </div>
+          <p id="sample-result" class="result small" aria-live="polite"></p>
+        </div>
+      </div>
+      <details>
+        <summary>切层自测：地址 4 的权重对了，为什么 MAC 还是错</summary>
+        <div class="quiz">
+          <p class="prose">这个样例的地址 4 只有 <code>w₀=+1</code>、<code>w₁=−1</code> 非零。切层前激活前两路是 <code>[3, −1]</code>，切层后应为 <code>[0, 3]</code>。如果原始输入还在，MAC 会算出多少？</p>
+          <fieldset>
+            <legend class="sr-only">选择切层错误时的 MAC 结果</legend>
+            <div class="choices">
+              <button type="button" data-answer="4" aria-pressed="false">+4</button>
+              <button type="button" data-answer="-3" aria-pressed="false">−3</button>
+              <button type="button" data-answer="-2" aria-pressed="false">−2</button>
+            </div>
+          </fieldset>
+          <p class="feedback" id="feedback" aria-live="polite"></p>
+        </div>
+      </details>
+<p class="source">输入和权重为教学示例，控制信号仅表示逻辑关系。</p>
+    </section>
+
+<section class="lesson" id="report" aria-labelledby="report-title"><h2 id="report-title">怎样定位计算偏差？</h2><p>先用同一地址写入并读回一行权重，按每组三位核对符号和顺序。再固定输入，比较手算的点积、移位结果和低四位。最后检查第一层的四个输出是否按相同的顺序进入第二层。</p><p><a href="./wave.html">逐拍查看读写与计算 →</a></p></section>
+  </main>
+
+  <footer class="wrap">
+    <details>
+      <summary>学习记录</summary>
+      <p class="small muted">保存主题、上次查看的推理地址和自测选项。</p>
+      <div class="settings">
+        <button id="export" type="button">导出记录</button>
+        <button id="import" type="button">导入记录</button>
+        <button id="reset" type="button">重置记录</button>
+        <input id="file" type="file" accept=".json,application/json" hidden>
+      </div>
+      <p id="storage-status" class="small" aria-live="polite"></p>
+    </details>
+  </footer>
+  <script id="example-data" type="application/json">{"input":[3,-1,2,1,-2,0,1,-1],"weights":[[-2,1,0,0,0,0,0,0],[1,-2,1,0,0,0,0,0],[0,0,0,0,-2,0,0,0],[0,0,0,0,0,0,1,-2],[1,-1,0,0,0,0,0,0],[0,1,1,0,0,0,0,0],[0,1,-1,-1,0,0,0,0],[0,0,-2,-2,0,0,0,0]],"shift":1}</script>
+  <script>
+    'use strict';
+    const get = id => document.getElementById(id);
+    const example = JSON.parse(get('example-data').textContent);
+    const {input, weights, shift} = example;
+    const digits = (number, width) => (number & ((1 << width) - 1)).toString(2).padStart(width, '0');
+    const display = number => String(number).replace('-', '−');
+    const vector = values => '[' + values.map(display).join(', ') + ']';
+    const hex = row => '0x' + row.reduce((word, weight, lane) => word | ((weight & 7) << (3 * lane)), 0)
+      .toString(16).toUpperCase().padStart(6, '0');
+
+    function evaluateRow(row, activation, relu) {
+      const products = row.map((weight, lane) => weight * activation[lane]);
+      const sum = products.reduce((total, product) => total + product, 0);
+      const shifted = sum >> shift;
+      const truncated = ((shifted + 8) & 15) - 8;
+      return {activation, relu, products, sum, shifted, truncated, value: relu ? Math.max(0, truncated) : truncated};
+    }
+
+    const layerOne = weights.slice(0, 4).map(row => evaluateRow(row, input, true));
+    const hidden = layerOne.map(step => step.value);
+    const layerTwo = weights.slice(4).map(row => evaluateRow(row, [...hidden, 0, 0, 0, 0], false));
+    const steps = [...layerOne, ...layerTwo];
+    const scores = layerTwo.map(step => step.value);
+    const storageKey = 'ChipDesk.sram-to-accelerator.v1';
+    const defaults = () => ({version: 1, theme: 'light', address: 0, answer: null});
+    const validRecord = record => record && record.version === 1 && ['light', 'dark'].includes(record.theme)
+      && Number.isInteger(record.address) && record.address >= 0 && record.address < steps.length
+      && [null, 4, -3, -2].includes(record.answer);
+
+    function readRecord() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey));
+        return validRecord(saved) ? saved : defaults();
+      } catch {
+        return defaults();
+      }
+    }
+
+    let state = readRecord();
+
+    function save() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(state));
+        return true;
+      } catch {
+        get('storage-status').textContent = '浏览器无法保存本地记录。可以导出本次记录。';
+        return false;
+      }
+    }
+
+    function renderTheme() {
+      document.documentElement.dataset.theme = state.theme;
+      get('theme').textContent = state.theme === 'dark' ? '切换亮色' : '切换暗色';
+    }
+
+    get('theme').addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      renderTheme();
+      save();
+    });
+
+    const addressItems = Array.from({length: 8}, (_, address) => address);
+    get('address').replaceChildren(...addressItems.map(address => new Option(digits(address, 3), String(address))));
+    let prc = 0;
+
+    function renderSram() {
+      const request = get('request').value;
+      const row = Number(get('address').value);
+      const q = Number(get('stored').value);
+      const data = Number(get('payload').value);
+      const ren = request === 'read' || request === 'both';
+      const wen = request === 'write' || request === 'both';
+      const mode = prc ? request : 'precharge';
+      const enable = Number(!(prc && (ren || wen)));
+      const sense = Number(prc && ren);
+      const writer = Number(!(prc && wen));
+      const phases = {
+        precharge: ['预充 · 三只 PMOS 导通', '预充至 VDD', '预充至 VDD', `Q 保持 ${q}。位线均衡，存储单元与位线隔离。`],
+        hold: ['保持 · 行和列访问均关闭', '未驱动', '未驱动', `Q 保持 ${q}。PRC 已经为 1，但没有读写请求。`],
+        read: ['读 · 放大一对位线的压差', q ? '近 VDD' : '开始下降', q ? '开始下降' : '近 VDD', `Q 存 ${q}，${q ? 'BLB' : 'BL'} 一侧经单元向地小幅放电。稳定后该列读出 ${q}。`],
+        write: ['写 · 一侧由写驱动强下拉', data ? '未被下拉' : '拉向 GND', data ? '拉向 GND' : '未被下拉', `D=${data}，写驱动拉低 ${data ? 'BLB' : 'BL'}。给足建立时间后，Q 从 ${q} 更新到 ${data}。`],
+        both: ['冲突 · 读放与写驱动同时开启', '读写冲突', '读写冲突', '有效访问时应让 REN 和 WEN 互斥，此状态无可用读数。']
+      };
+      const [phase, bl, blb, note] = phases[mode];
+      get('prc').textContent = 'PRC = ' + prc;
+      get('prc').setAttribute('aria-pressed', Boolean(prc));
+      get('enable').textContent = enable;
+      get('sense').textContent = sense;
+      get('writer').textContent = writer;
+      get('phase').textContent = phase;
+      get('phase').classList.toggle('warn', mode === 'both');
+      get('wl').textContent = enable ? '全部 WL' : `WL[${row}]`;
+      get('wordline').textContent = enable ? '0 · 关闭' : '1 · 接通';
+      get('bl').textContent = bl;
+      get('blb').textContent = blb;
+      get('cell-note').textContent = note;
+      document.querySelectorAll('#truth tr[data-mode]').forEach(row => {
+        row.classList.toggle('active-row', row.dataset.mode === mode);
+      });
+    }
+
+    for (const id of ['request', 'address', 'stored', 'payload']) {
+      get(id).addEventListener('change', renderSram);
+    }
+    get('prc').addEventListener('click', () => {
+      prc ^= 1;
+      renderSram();
+    });
+
+    const addressButtons = addressItems.map(address => {
+      const button = document.createElement('button');
+      const first = address < 4;
+      const symbol = (first ? 'h' : 'o') + (address % 4);
+      button.type = 'button';
+      button.innerHTML = `<strong>${address}</strong> <small>${symbol}</small>`;
+      button.setAttribute('aria-label', `地址 ${address}，计算 ${symbol}`);
+      button.addEventListener('click', () => selectAddress(address));
+      get(first ? 'hidden-addresses' : 'output-addresses').append(button);
+      return button;
+    });
+
+    function selectAddress(address) {
+      state.address = address;
+      renderStep();
+      save();
+    }
+
+    function renderBuffer(id, prefix, values, readyCount, activeIndex) {
+      get(id).replaceChildren(...values.map((value, index) => {
+        const cell = document.createElement('div');
+        const ready = index < readyCount;
+        cell.classList.toggle('current', index === activeIndex);
+        cell.innerHTML = `<small>${prefix}${index}</small><span>${ready ? display(value) : '·'}</span>`;
+        if (!ready) cell.setAttribute('aria-label', `${prefix}${index} 待计算`);
+        return cell;
+      }));
+    }
+
+    function makeRow(label, values) {
+      const row = document.createElement('tr');
+      const title = document.createElement('th');
+      title.scope = 'row';
+      title.textContent = label;
+      row.append(title);
+      for (const value of values) row.insertCell().textContent = value;
+      return row;
+    }
+
+    get('lane-head').append(...addressItems.map(lane => {
+      const heading = document.createElement('th');
+      heading.scope = 'col';
+      heading.textContent = lane;
+      return heading;
+    }));
+
+    function renderStep() {
+      const address = state.address;
+      const first = address < 4;
+      const step = steps[address];
+      const row = weights[address];
+      const name = (first ? 'h' : 'o') + (address % 4);
+      get('step-title').textContent = `读地址 ${address}，算出 ${name}`;
+      get('step-note').textContent = first ? '第一层使用原始输入 x，四行之间只换权重。'
+        : '第二层使用第一层量化后的 h，四行之间只换权重。';
+      get('weight-word').textContent = `READ_DATA = ${hex(row)}`;
+      get('weight-vector').textContent = `w = ${vector(row)}`;
+      get('activation-vector').textContent = `${first ? 'x' : 'h（低四路）'} = ${vector(first ? input : hidden)}`;
+      get('activation-note').textContent = first ? '向量顺序从第 0 路到第 7 路。'
+        : '高四路权重为 0。样例把高四路激活也填 0。';
+      const terms = row.flatMap((weight, lane) => weight ? [`(${display(step.activation[lane])} × ${display(weight)})`] : []);
+      get('mac-work').textContent = `${terms.join(' + ') || '0'} = ${display(step.sum)}`;
+      const relu = step.relu ? '开' : '关';
+      get('quant-work').textContent = `右移 ${shift} 得 ${display(step.shifted)}，低四位 ${digits(step.truncated, 4)}（${display(step.truncated)}），ReLU ${relu} → ${name} = ${display(step.value)}`;
+      get('lane-body').replaceChildren(
+        makeRow('激活 / 4 位', step.activation.map(value => `${display(value)} / ${digits(value, 4)}`)),
+        makeRow('权重 / 3 位', row.map(value => `${display(value)} / ${digits(value, 3)}`)),
+        makeRow('乘积', step.products.map(display))
+      );
+      for (const [index, button] of addressButtons.entries()) {
+        button.setAttribute('aria-pressed', index === address);
+      }
+      get('prev').disabled = address === 0;
+      get('next').disabled = address === steps.length - 1;
+      renderBuffer('hidden-cells', 'h', hidden, Math.min(address + 1, 4), first ? address : -1);
+      renderBuffer('output-cells', 'o', scores, Math.max(address - 3, 0), first ? -1 : address - 4);
+      const winner = scores.indexOf(Math.max(...scores));
+      get('sample-result').textContent = address === 7
+        ? `教学样例完成。o = ${vector(scores)}，最大值是 ${display(scores[winner])}，下标 ${winner}。`
+        : '点击下一行，看同一套硬件算出下一个结果。';
+    }
+
+    get('prev').addEventListener('click', () => selectAddress(state.address - 1));
+    get('next').addEventListener('click', () => selectAddress(state.address + 1));
+
+    const answerButtons = document.querySelectorAll('[data-answer]');
+
+    function renderAnswer() {
+      for (const button of answerButtons) button.setAttribute('aria-pressed', state.answer === Number(button.dataset.answer));
+      const feedback = {
+        4: '对。原始输入还在时是 3×1 + (−1)×(−1) = +4。正确换成 h 后是 0×1 + 3×(−1) = −3。',
+        '-3': '−3 是正确切到隐藏层后的 MAC 结果。原始输入还在时，两路改用 3 和 −1，得到 +4。',
+        '-2': '−2 是正确切层后，−3 右移再量化得到的写回值。原始输入还在时，原始 MAC 结果是 +4。'
+      };
+      get('feedback').textContent = feedback[state.answer] || '';
+    }
+
+    for (const button of answerButtons) {
+      button.addEventListener('click', () => {
+        state.answer = Number(button.dataset.answer);
+        renderAnswer();
+        save();
+      });
+    }
+
+    function renderSaved() {
+      renderTheme();
+      renderStep();
+      renderAnswer();
+    }
+
+    get('export').addEventListener('click', () => {
+      const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], {type: 'application/json'}));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'ChipDesk_学习记录.json';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+    get('import').addEventListener('click', () => get('file').click());
+    get('file').addEventListener('change', async event => {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        const imported = JSON.parse(await file.text());
+        if (!validRecord(imported)) throw new Error('Invalid study record');
+        const {version, theme, address, answer} = imported;
+        state = {version, theme, address, answer};
+        renderSaved();
+        if (save()) get('storage-status').textContent = '已导入学习记录。';
+      } catch {
+        get('storage-status').textContent = '无法读取这份记录。请选择由本页导出的 JSON 文件。';
+      } finally {
+        event.target.value = '';
+      }
+    });
+    get('reset').addEventListener('click', () => {
+      if (!window.confirm('重置主题、推理地址和自测选项？')) return;
+      state = defaults();
+      renderSaved();
+      if (save()) get('storage-status').textContent = '已重置学习记录。';
+    });
+
+    renderSaved();
+    renderSram();
+  </script>
+</body>
+</html>
